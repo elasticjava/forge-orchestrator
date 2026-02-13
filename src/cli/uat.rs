@@ -1,4 +1,4 @@
-use crate::core::finding::{classify_finding, find_related_tasks, Finding, FindingManager};
+use crate::core::finding::{Finding, FindingManager, classify_finding, find_related_tasks};
 use crate::core::task::TaskManager;
 use colored::Colorize;
 use std::io::{self, BufRead, Write};
@@ -94,9 +94,7 @@ pub fn execute(project_root: &Path) -> anyhow::Result<()> {
         };
 
         let severity_colored = match &severity {
-            crate::core::finding::FindingSeverity::Critical => {
-                "critical".red().bold().to_string()
-            }
+            crate::core::finding::FindingSeverity::Critical => "critical".red().bold().to_string(),
             crate::core::finding::FindingSeverity::High => "high".red().to_string(),
             crate::core::finding::FindingSeverity::Medium => "medium".yellow().to_string(),
             crate::core::finding::FindingSeverity::Low => "low".dimmed().to_string(),
@@ -115,21 +113,11 @@ pub fn execute(project_root: &Path) -> anyhow::Result<()> {
     println!();
     let bugs = findings
         .iter()
-        .filter(|f| {
-            !matches!(
-                f.severity,
-                crate::core::finding::FindingSeverity::Positive
-            )
-        })
+        .filter(|f| !matches!(f.severity, crate::core::finding::FindingSeverity::Positive))
         .count();
     let positives = findings
         .iter()
-        .filter(|f| {
-            matches!(
-                f.severity,
-                crate::core::finding::FindingSeverity::Positive
-            )
-        })
+        .filter(|f| matches!(f.severity, crate::core::finding::FindingSeverity::Positive))
         .count();
     println!(
         "  {} findings captured ({} issues, {} positive).",

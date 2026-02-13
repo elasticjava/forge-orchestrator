@@ -1,7 +1,7 @@
 use crate::adapters::claude::ClaudeAdapter;
 use crate::adapters::codex::CodexAdapter;
 use crate::adapters::gemini::GeminiAdapter;
-use crate::adapters::{execute_command_async, ToolAdapter};
+use crate::adapters::{ToolAdapter, execute_command_async};
 use crate::core::event::{EventLogger, EventType, ForgeEvent};
 use crate::core::state::StateManager;
 use crate::core::task::{AgentType, Task, TaskManager, TaskStatus};
@@ -13,13 +13,14 @@ use std::path::Path;
 use std::time::Instant;
 
 fn spinner_style() -> ProgressStyle {
-    ProgressStyle::default_spinner()
-        .template("  {spinner:.cyan} {msg}")
-        .unwrap()
-        .tick_strings(&[
-            "\u{280b}", "\u{2819}", "\u{2839}", "\u{2838}", "\u{283c}", "\u{2834}", "\u{2826}",
-            "\u{2827}", "\u{2807}", "\u{280f}", " ",
-        ])
+    let ticks = [
+        "\u{280b}", "\u{2819}", "\u{2839}", "\u{2838}", "\u{283c}", "\u{2834}", "\u{2826}",
+        "\u{2827}", "\u{2807}", "\u{280f}", " ",
+    ];
+
+    ProgressStyle::with_template("  {spinner:.cyan} {msg}")
+        .unwrap_or_else(|_| ProgressStyle::default_spinner())
+        .tick_strings(&ticks)
 }
 
 pub async fn execute(project_root: &Path, task_id: &str, agent_name: &str) -> anyhow::Result<()> {
@@ -191,10 +192,7 @@ fn build_adapter_command(
 /// Run git auto-commit for a completed task (headless mode).
 fn git_auto_commit_headless(forge_dir: &Path, project_root: &Path, task: &Task, agent: &AgentType) {
     let state_mgr = StateManager::new(forge_dir);
-    let enabled = state_mgr
-        .load()
-        .map(|s| s.git.auto_commit)
-        .unwrap_or(true);
+    let enabled = state_mgr.load().map(|s| s.git.auto_commit).unwrap_or(true);
 
     if !enabled || !project_root.join(".git").exists() {
         return;
@@ -447,12 +445,7 @@ pub async fn execute_all(
                                 );
                             } else {
                                 updated.status = TaskStatus::Failed;
-                                println!(
-                                    "  {} {} failed (exit {})",
-                                    "✗".red(),
-                                    tid,
-                                    exit_code
-                                );
+                                println!("  {} {} failed (exit {})", "✗".red(), tid, exit_code);
                             }
                             updated.updated_at = chrono::Utc::now();
                             task_mgr.update_task(&updated).ok();
@@ -540,7 +533,10 @@ mod tests {
             "safe",
         );
         let prog = cmd.get_program().to_str().unwrap_or("");
-        assert!(prog.contains("claude"), "expected claude in program: {prog}");
+        assert!(
+            prog.contains("claude"),
+            "expected claude in program: {prog}"
+        );
     }
 
     #[test]
@@ -569,13 +565,7 @@ mod tests {
     #[test]
     fn test_build_adapter_command_codex() {
         let task = make_test_task("T-001");
-        let cmd = build_adapter_command(
-            &task,
-            Path::new("/tmp"),
-            &AgentType::Codex,
-            "api",
-            "yolo",
-        );
+        let cmd = build_adapter_command(&task, Path::new("/tmp"), &AgentType::Codex, "api", "yolo");
         let prog = cmd.get_program().to_str().unwrap_or("");
         assert!(prog.contains("codex"), "expected codex in program: {prog}");
     }

@@ -3,3 +3,26 @@
 *.swo
 .DS_Store
 .env
+
+### secret-hardening ###
+.env
+.env.*
+!.env.example
+secrets/**
+**/.ssh/**
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+**/*.exe
+**/*.dll
+**/*.so
+**/*.dylib
+**/*.bin
+**/*.out
+**/*.a
+**/*.o
