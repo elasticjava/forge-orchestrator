@@ -7,10 +7,6 @@ use std::process::Command;
 pub struct ClaudeAdapter;
 
 impl ToolAdapter for ClaudeAdapter {
-    fn name(&self) -> &str {
-        "claude"
-    }
-
     fn render_config(
         &self,
         state: &ForgeState,

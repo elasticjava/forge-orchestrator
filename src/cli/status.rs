@@ -1,3 +1,4 @@
+use crate::cli::util::truncate;
 use crate::core::event::EventLogger;
 use crate::core::state::StateManager;
 use crate::core::task::{TaskManager, TaskStatus};
@@ -143,7 +144,7 @@ pub fn execute(project_root: &Path, event_count: usize) -> anyhow::Result<()> {
 
             let type_str = task.task_type.as_deref().unwrap_or("-");
 
-            let title = truncate_title(&task.title, 30);
+            let title = truncate(&task.title, 30);
 
             let phase_str = task
                 .phase
@@ -257,15 +258,6 @@ pub fn execute(project_root: &Path, event_count: usize) -> anyhow::Result<()> {
     Ok(())
 }
 
-/// Truncate a title to fit in the task board column (max 32 chars).
-fn truncate_title(title: &str, max_len: usize) -> String {
-    if title.len() > max_len {
-        format!("{}...", &title[..max_len.saturating_sub(3)])
-    } else {
-        title.to_string()
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -295,20 +287,20 @@ mod tests {
     }
 
     #[test]
-    fn test_truncate_title_short() {
-        assert_eq!(truncate_title("Hello", 32), "Hello");
+    fn test_truncate_short() {
+        assert_eq!(truncate("Hello", 32), "Hello");
     }
 
     #[test]
-    fn test_truncate_title_exact() {
+    fn test_truncate_exact() {
         let title = "a".repeat(32);
-        assert_eq!(truncate_title(&title, 32), title);
+        assert_eq!(truncate(&title, 32), title);
     }
 
     #[test]
-    fn test_truncate_title_long() {
+    fn test_truncate_long() {
         let title = "a".repeat(50);
-        let result = truncate_title(&title, 32);
+        let result = truncate(&title, 32);
         assert!(result.ends_with("..."));
         assert_eq!(result.len(), 32);
     }

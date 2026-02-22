@@ -4,6 +4,7 @@ use serde_json::Value;
 /// JSON-RPC 2.0 Request
 #[derive(Debug, Deserialize)]
 pub struct JsonRpcRequest {
+    #[allow(dead_code)] // Required for JSON-RPC deserialization but not read programmatically
     pub jsonrpc: String,
     pub id: Option<Value>,
     pub method: String,

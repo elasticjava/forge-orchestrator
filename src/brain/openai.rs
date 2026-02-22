@@ -64,10 +64,6 @@ impl OpenAIBrain {
         }
     }
 
-    pub fn default_model() -> Self {
-        Self::new("gpt-4.1")
-    }
-
     fn get_api_key(&self) -> anyhow::Result<String> {
         self.api_key
             .clone()

@@ -51,11 +51,6 @@ impl KnowledgeEntry {
         self
     }
 
-    pub fn with_agent(mut self, agent: impl Into<String>) -> Self {
-        self.agent = Some(agent.into());
-        self
-    }
-
     pub fn with_tags(mut self, tags: Vec<String>) -> Self {
         self.tags = tags;
         self
@@ -152,12 +147,6 @@ impl KnowledgeManager {
             .collect();
 
         Ok(results)
-    }
-
-    /// Get a specific knowledge entry by ID
-    pub fn get(&self, id: &str) -> anyhow::Result<Option<KnowledgeEntry>> {
-        let all = self.list(None)?;
-        Ok(all.into_iter().find(|e| e.id == id))
     }
 
     /// Generate a SKILL.md file from all knowledge in a category
@@ -291,7 +280,6 @@ mod tests {
         )
         .with_source("team discussion")
         .with_task("T-001")
-        .with_agent("claude")
         .with_tags(vec!["auth".into(), "jwt".into()]);
 
         mgr.capture(&entry).unwrap();

@@ -7,10 +7,6 @@ use std::process::Command;
 pub struct GeminiAdapter;
 
 impl ToolAdapter for GeminiAdapter {
-    fn name(&self) -> &str {
-        "gemini"
-    }
-
     fn render_config(
         &self,
         state: &ForgeState,

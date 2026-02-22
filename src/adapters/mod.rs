@@ -9,9 +9,6 @@ use std::process::Command;
 
 /// Trait for tool-specific adapters that render .forge/ state into native config
 pub trait ToolAdapter {
-    /// Name of the adapter (e.g., "claude", "codex", "gemini")
-    fn name(&self) -> &str;
-
     /// Render the current state into the tool's native config file(s)
     fn render_config(
         &self,
@@ -28,20 +25,6 @@ pub trait ToolAdapter {
         auth_mode: &str,
         permissions: &str,
     ) -> Command;
-
-    /// Execute a task headlessly using this tool (sync, blocking).
-    /// Default implementation: calls `build_command()` + `.output()` + `process_output()`.
-    fn execute_headless(
-        &self,
-        task: &Task,
-        project_root: &Path,
-        auth_mode: &str,
-        permissions: &str,
-    ) -> anyhow::Result<ExecutionResult> {
-        let mut cmd = self.build_command(task, project_root, auth_mode, permissions);
-        let output = cmd.output()?;
-        Ok(process_output(output))
-    }
 }
 
 /// Execute a pre-built `std::process::Command` asynchronously via tokio.

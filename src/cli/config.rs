@@ -52,16 +52,12 @@ pub fn execute(project_root: &Path, key: &str, value: &str) -> anyhow::Result<()
                     state.updated_at = chrono::Utc::now();
                     state_mgr.save(&state)?;
                     println!("✓ {agent} auth mode set to: {value}");
-                    match value {
-                        "subscription" => {
-                            println!(
-                                "  → Will use CLI subscription (API keys stripped from subprocess)"
-                            );
-                        }
-                        "api" => {
-                            println!("  → Will pass API keys to subprocess");
-                        }
-                        _ => {}
+                    if value == "subscription" {
+                        println!(
+                            "  → Will use CLI subscription (API keys stripped from subprocess)"
+                        );
+                    } else {
+                        println!("  → Will pass API keys to subprocess");
                     }
                 }
                 _ => {
@@ -81,19 +77,15 @@ pub fn execute(project_root: &Path, key: &str, value: &str) -> anyhow::Result<()
                     state.updated_at = chrono::Utc::now();
                     state_mgr.save(&state)?;
                     println!("✓ {agent} permissions set to: {value}");
-                    match value {
-                        "safe" => {
-                            println!(
-                                "  → Read-only mode (agent cannot write files or run commands)"
-                            );
-                        }
-                        "yolo" => {
-                            println!(
-                                "  → Full autonomy (agent can read, write, edit, and execute)"
-                            );
-                            println!("  ⚡ YOLO MODE ACTIVATED for {agent}");
-                        }
-                        _ => {}
+                    if value == "safe" {
+                        println!(
+                            "  → Read-only mode (agent cannot write files or run commands)"
+                        );
+                    } else {
+                        println!(
+                            "  → Full autonomy (agent can read, write, edit, and execute)"
+                        );
+                        println!("  ⚡ YOLO MODE ACTIVATED for {agent}");
                     }
                 }
                 _ => {

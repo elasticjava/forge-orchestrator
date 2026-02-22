@@ -1,7 +1,4 @@
-use crate::adapters::claude::ClaudeAdapter;
-use crate::adapters::codex::CodexAdapter;
-use crate::adapters::gemini::GeminiAdapter;
-use crate::adapters::{ToolAdapter, execute_command_async};
+use crate::adapters::execute_command_async;
 use crate::core::event::{EventLogger, EventType, ForgeEvent};
 use crate::core::state::StateManager;
 use crate::core::task::{AgentType, Task, TaskManager, TaskStatus};
@@ -659,7 +656,7 @@ async fn run_agent_loop(
             event_logger
                 .log(
                     &ForgeEvent::new(
-                        EventType::TaskCompleted, // reuse event type for now
+                        EventType::TaskFailed,
                         format!(
                             "Task {} failed after {} attempts by {agent}",
                             task.id, attempt
@@ -787,18 +784,6 @@ async fn execute_task(
         ("subscription".to_string(), "safe".to_string())
     };
 
-    let cmd = match agent {
-        AgentType::Claude => {
-            ClaudeAdapter.build_command(task, project_root, &auth_mode, &permissions)
-        }
-        AgentType::Codex => {
-            CodexAdapter.build_command(task, project_root, &auth_mode, &permissions)
-        }
-        AgentType::Gemini => {
-            GeminiAdapter.build_command(task, project_root, &auth_mode, &permissions)
-        }
-        AgentType::Any => ClaudeAdapter.build_command(task, project_root, &auth_mode, &permissions),
-    };
-
+    let cmd = crate::cli::run::build_adapter_command(task, project_root, agent, &auth_mode, &permissions);
     execute_command_async(cmd).await
 }

@@ -7,10 +7,6 @@ use std::process::Command;
 pub struct CodexAdapter;
 
 impl ToolAdapter for CodexAdapter {
-    fn name(&self) -> &str {
-        "codex"
-    }
-
     fn render_config(
         &self,
         state: &ForgeState,
