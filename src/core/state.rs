@@ -141,32 +141,21 @@ impl StateManager {
     pub fn refresh_task_summary(&self) -> anyhow::Result<()> {
         let task_mgr = super::task::TaskManager::new(&self.forge_dir);
         let tasks = task_mgr.list_tasks()?;
-        let summary = TaskSummary {
+        let mut summary = TaskSummary {
             total: tasks.len(),
-            pending: tasks
-                .iter()
-                .filter(|t| t.status == super::task::TaskStatus::Pending)
-                .count(),
-            in_progress: tasks
-                .iter()
-                .filter(|t| {
-                    t.status == super::task::TaskStatus::Assigned
-                        || t.status == super::task::TaskStatus::InProgress
-                })
-                .count(),
-            completed: tasks
-                .iter()
-                .filter(|t| t.status == super::task::TaskStatus::Completed)
-                .count(),
-            failed: tasks
-                .iter()
-                .filter(|t| t.status == super::task::TaskStatus::Failed)
-                .count(),
-            blocked: tasks
-                .iter()
-                .filter(|t| t.status == super::task::TaskStatus::Blocked)
-                .count(),
+            ..Default::default()
         };
+        for task in &tasks {
+            match task.status {
+                super::task::TaskStatus::Pending => summary.pending += 1,
+                super::task::TaskStatus::Assigned | super::task::TaskStatus::InProgress => {
+                    summary.in_progress += 1
+                }
+                super::task::TaskStatus::Completed => summary.completed += 1,
+                super::task::TaskStatus::Failed => summary.failed += 1,
+                super::task::TaskStatus::Blocked => summary.blocked += 1,
+            }
+        }
         self.update_task_summary(summary)
     }
 

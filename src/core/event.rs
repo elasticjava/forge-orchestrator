@@ -54,10 +54,6 @@ impl ForgeEvent {
         self
     }
 
-    pub fn with_metadata(mut self, metadata: serde_json::Value) -> Self {
-        self.metadata = Some(metadata);
-        self
-    }
 }
 
 /// Append-only event log at .forge/events.jsonl

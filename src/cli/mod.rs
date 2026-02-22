@@ -8,6 +8,7 @@ pub mod start;
 pub mod status;
 pub mod sync;
 pub mod uat;
+pub mod util;
 pub mod verify;
 
 use clap::{Parser, Subcommand};

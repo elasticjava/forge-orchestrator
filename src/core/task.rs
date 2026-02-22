@@ -374,13 +374,6 @@ impl TaskManager {
         Ok(generated)
     }
 
-    pub fn get_next_available(&self) -> anyhow::Result<Option<Task>> {
-        let completed = self.get_completed_task_ids()?;
-        Ok(self
-            .list_tasks()?
-            .into_iter()
-            .find(|t| t.status == TaskStatus::Pending && !t.is_blocked(&completed)))
-    }
 }
 
 #[cfg(test)]

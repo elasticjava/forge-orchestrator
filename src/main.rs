@@ -1,5 +1,3 @@
-#![allow(dead_code)] // Phase 1: many trait methods designed for future phases
-
 mod adapters;
 mod brain;
 mod cli;
